@@ -19,27 +19,26 @@
 from configparser import ConfigParser
 from datetime import datetime, timedelta
 from os import kill, listdir, system
-from os.path import join, isdir, isfile
+from os.path import isdir, isfile, join
 from signal import SIGUSR2
+import NavigationInstance
+from Components.ActionMap import ActionMap
+from Components.config import ConfigSubsection, ConfigText, ConfigYesNo, config
+from Components.Console import Console
+from Components.Label import Label
+from Components.MenuList import MenuList
+from Components.ServiceEventTracker import ServiceEventTracker
+from Components.Sources.StaticText import StaticText
+from Plugins.Plugin import PluginDescriptor
+from Screens.Screen import Screen
+from Screens.Setup import Setup
+from Tools.Directories import SCOPE_CURRENT_PLUGIN, fileCheck, resolveFilename
 from twisted.internet.reactor import callInThread
 
 from enigma import eServiceReference, eTimer, iPlayableService
 
-import NavigationInstance
-
-from Components.Label import Label
-from Components.Sources.StaticText import StaticText
-from Components.ActionMap import ActionMap
-from Components.config import config, ConfigText, ConfigSubsection, ConfigYesNo
-from Components.Console import Console
-from Components.MenuList import MenuList
-from Components.ServiceEventTracker import ServiceEventTracker
-from Plugins.Plugin import PluginDescriptor
-from Screens.Screen import Screen
-from Screens.Setup import Setup
-from Tools.Directories import resolveFilename, SCOPE_CURRENT_PLUGIN, fileCheck
-from .bluetoothctl import iBluetoothctl
 from . import _
+from .bluetoothctl import iBluetoothctl
 
 
 config.btdevicesmanager = ConfigSubsection()
@@ -57,7 +56,7 @@ def isSoftBTAudio():
 		with open("/usr/lib/enigma.info") as fd:
 			for line in fd:
 				if line.startswith("machinebuild="):
-					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo")
+					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo", "gtxcombo")
 	except OSError:
 		pass
 	return False

@@ -151,7 +151,7 @@ log "Added Bluetooth device '$2' ($1) to $ASOUND_TARGET"
 # capture/playback pipe.
 SOFT_BTAUDIO=0
 case "$(grep -m 1 '^model=' /usr/lib/enigma.info 2>/dev/null | cut -d'=' -f2 | tr -d "'\"")" in
-    dreamone|dreamtwo) SOFT_BTAUDIO=1 ;;
+    dreamone|dreamtwo|gtxcombo) SOFT_BTAUDIO=1 ;;
 esac
 
 rm -f "$STREAM_TOKENFILE"
