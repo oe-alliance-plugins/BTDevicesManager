@@ -56,7 +56,7 @@ def isSoftBTAudio():
 		with open("/usr/lib/enigma.info") as fd:
 			for line in fd:
 				if line.startswith("machinebuild="):
-					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo", "gtxcombo")
+					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo")
 	except OSError:
 		pass
 	return False
