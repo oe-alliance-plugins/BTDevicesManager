@@ -52,11 +52,12 @@ BTAUDIO_PROC = "/proc/stb/audio/btaudio"
 def isSoftBTAudio():
 	# Dreambox One/Two decode audio in software; enigma2 plays to the
 	# Bluetooth ALSA sink when the audio source is set to Bluetooth.
+	# The audio service of the GT/GTX Combo and the WeTek Play 2 does so too.
 	try:
 		with open("/usr/lib/enigma.info") as fd:
 			for line in fd:
 				if line.startswith("machinebuild="):
-					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo")
+					return line.split("=", 1)[1].strip().strip("'\"") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2")
 	except OSError:
 		pass
 	return False
@@ -70,11 +71,15 @@ def setSoftBTAudioOutput(enabled):
 	audioSource = getattr(config.av, "audio_source", None)
 	if audioSource is None:
 		return
+	# Amlogic family: 0/1/2; boxes whose driver lists the sources by name
+	# (WeTek Play 2: pcm spdif bluetooth)
+	choices = audioSource.getChoices() if hasattr(audioSource, "getChoices") else []
+	bluetooth, pcm = ("bluetooth", "pcm") if "bluetooth" in choices else ("2", "0")
 	previous = audioSource.value
 	if enabled:
-		audioSource.value = "2"
-	elif audioSource.value == "2":
-		audioSource.value = "0"
+		audioSource.value = bluetooth
+	elif audioSource.value == bluetooth:
+		audioSource.value = pcm
 	audioSource.save()
 	if audioSource.value != previous:
 		restartMediaService()
