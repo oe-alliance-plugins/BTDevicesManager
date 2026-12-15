@@ -153,9 +153,9 @@ SOFT_BTAUDIO=0
 case "$(grep -m 1 '^model=' /usr/lib/enigma.info 2>/dev/null | cut -d'=' -f2 | tr -d "'\"")" in
     dreamone|dreamtwo|gtcombo|gtxcombo|wetekplay2) SOFT_BTAUDIO=1 ;;
 esac
-# The audio service of the Amlogic SM1 driver stack (GT/GTX Combo and other
-# S905X3 receivers) plays to the Bluetooth sink too: recognised by the SoC.
-grep -q "^socfamily='\?amlogic-sm1'\?$" /usr/lib/enigma.info 2>/dev/null && SOFT_BTAUDIO=1
+# The audio service of the Amlogic linux-gtx driver stack (GT/GTX Combo, S905X3
+# and S905X4 receivers) plays to the Bluetooth sink too: recognised by the SoC.
+grep -qE "^socfamily='?amlogic-(sm1|sc2)'?$" /usr/lib/enigma.info 2>/dev/null && SOFT_BTAUDIO=1
 
 rm -f "$STREAM_TOKENFILE"
 stop_pcm "$PLAYBACK_PIDFILE"

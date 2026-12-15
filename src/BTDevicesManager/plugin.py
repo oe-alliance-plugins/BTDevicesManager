@@ -63,7 +63,7 @@ def isSoftBTAudio():
 					info[key.strip()] = value.strip().strip("'\"")
 	except OSError:
 		pass
-	return info.get("socfamily") == "amlogic-sm1" or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2")
+	return info.get("socfamily") in ("amlogic-sm1", "amlogic-sc2") or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2")
 
 
 SOFT_BTAUDIO = isSoftBTAudio()
