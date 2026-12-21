@@ -19,8 +19,10 @@
 from configparser import ConfigParser
 from datetime import datetime, timedelta
 from os import kill, listdir, system
-from os.path import isdir, isfile, join
+from os.path import getmtime, isdir, isfile, join
+from re import search
 from signal import SIGUSR2
+from subprocess import DEVNULL, CalledProcessError, TimeoutExpired, check_output
 import NavigationInstance
 from Components.ActionMap import ActionMap
 from Components.config import ConfigSubsection, ConfigText, ConfigYesNo, config
@@ -52,7 +54,7 @@ BTAUDIO_PROC = "/proc/stb/audio/btaudio"
 def isSoftBTAudio():
 	# Dreambox One/Two decode audio in software; enigma2 plays to the
 	# Bluetooth ALSA sink when the audio source is set to Bluetooth.
-	# The audio service of the GT/GTX Combo, the WeTek Play 2 and the GX SD image does so too.
+	# The audio service of the GT/GTX Combo, the WeTek Play 2 and the GX and Allwinner SD images does so too.
 	# So does the audio service of the Amlogic SM1 driver stack, recognised by the SoC.
 	info = {}
 	try:
@@ -63,11 +65,20 @@ def isSoftBTAudio():
 					info[key.strip()] = value.strip().strip("'\"")
 	except OSError:
 		pass
-	return info.get("socfamily") in ("amlogic-sm1", "amlogic-sc2") or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2", "amlgxlsd")
+	return info.get("socfamily") in ("amlogic-sm1", "amlogic-sc2") or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2", "amlgxlsd", "allwinnerh6", "allwinnerh616")
 
 
 SOFT_BTAUDIO = isSoftBTAudio()
 softBTAudioConsole = Console()
+
+
+def activeControllerAddress():
+	try:
+		output = check_output(["hciconfig", "hci0"], stderr=DEVNULL, text=True, timeout=5)
+	except (OSError, CalledProcessError, TimeoutExpired):
+		return None
+	match = search(r"BD Address: ([0-9A-F:]{17})", output)
+	return match.group(1) if match else None
 
 
 def setSoftBTAudioOutput(enabled):
@@ -204,10 +215,15 @@ class BluetoothDevicesManager(Screen):
 		self.rootDir = "/var/lib/bluetooth"
 		self.controlerPath = None
 		if isdir(self.rootDir):
-			for controlerdir in listdir(self.rootDir):
-				controlerPath = join(self.rootDir, controlerdir)
-				if isdir(controlerPath):
-					self.controlerPath = controlerPath
+			# A controller without an address of its own takes the one of its
+			# firmware patch, and BlueZ keeps a directory for every address it
+			# had: use the one of the active adapter, else the newest.
+			controllers = [join(self.rootDir, x) for x in listdir(self.rootDir) if isdir(join(self.rootDir, x))]
+			active = activeControllerAddress()
+			if active and join(self.rootDir, active) in controllers:
+				self.controlerPath = join(self.rootDir, active)
+			elif controllers:
+				self.controlerPath = max(controllers, key=getmtime)
 
 		if self.controlerPath:
 			self.readDeviceList()
