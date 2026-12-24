@@ -54,7 +54,7 @@ BTAUDIO_PROC = "/proc/stb/audio/btaudio"
 def isSoftBTAudio():
 	# Dreambox One/Two decode audio in software; enigma2 plays to the
 	# Bluetooth ALSA sink when the audio source is set to Bluetooth.
-	# The audio service of the GT/GTX Combo, the WeTek Play 2 and the GX and Allwinner SD images does so too.
+	# The audio service of the GT/GTX Combo, both WeTek Plays and the GX and Allwinner SD images does so too.
 	# So does the audio service of the Amlogic SM1 driver stack, recognised by the SoC.
 	info = {}
 	try:
@@ -65,7 +65,7 @@ def isSoftBTAudio():
 					info[key.strip()] = value.strip().strip("'\"")
 	except OSError:
 		pass
-	return info.get("socfamily") in ("amlogic-sm1", "amlogic-sc2") or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay2", "amlgxlsd", "allwinnerh6", "allwinnerh616")
+	return info.get("socfamily") in ("amlogic-sm1", "amlogic-sc2") or info.get("machinebuild") in ("dreamone", "dreamtwo", "gtcombo", "gtxcombo", "wetekplay", "wetekplay2", "amlgxlsd", "allwinnerh6", "allwinnerh616")
 
 
 SOFT_BTAUDIO = isSoftBTAudio()
