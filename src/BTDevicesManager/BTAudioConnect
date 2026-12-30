@@ -8,6 +8,15 @@ RETRY_SECONDS=30
 PLAYBACK_PIDFILE=/var/run/aplay.pid
 CAPTURE_PIDFILE=/var/run/btaudio-arecord.pid
 STREAM_TOKENFILE=/var/run/btaudio-stream.id
+CAPTURE_DEVICE=
+CAPTURE_BUFFER=
+PLAYBACK_BUFFER="--buffer-size=16384 --period-size=2048"
+# The loop of ALSA delivers without gaps, there is no need for half a second of delay.
+if [ -e /proc/asound/Loopback ]; then
+    CAPTURE_DEVICE="-D plughw:CARD=Loopback,DEV=0"
+    CAPTURE_BUFFER="--buffer-size=8192 --period-size=1024"
+    PLAYBACK_BUFFER="--buffer-size=4096 --period-size=1024"
+fi
 
 # BTInit and Enigma2 can request a connection at the same time. Children must
 # close this descriptor so playback does not keep the setup lock held.
@@ -50,7 +59,7 @@ capture_audio() {
     capture_attempt=0
     while :; do
         [ "$(cat "$STREAM_TOKENFILE" 2>/dev/null)" = "$1" ] || return 0
-        arecord -q -f dat -t raw --process-id-file "$CAPTURE_PIDFILE"
+        arecord -q -f dat $CAPTURE_DEVICE $CAPTURE_BUFFER -t raw --process-id-file "$CAPTURE_PIDFILE"
         capture_status=$?
         [ "$capture_status" -eq 1 ] || return "$capture_status"
         capture_attempt=$((capture_attempt+1))
@@ -210,7 +219,7 @@ if [ -n "$1" ]; then
 
     log "Starting audio streaming to Bluetooth device"
     printf '%s\n' "$$" > "$STREAM_TOKENFILE"
-    capture_audio "$$" 9>&- | aplay -q -f dat --buffer-size=16384 --period-size=2048 -t raw -D bluetooth --process-id-file "$PLAYBACK_PIDFILE" 9>&- &
+    capture_audio "$$" 9>&- | aplay -q -f dat $PLAYBACK_BUFFER -t raw -D bluetooth --process-id-file "$PLAYBACK_PIDFILE" 9>&- &
 else
     log "No Bluetooth address provided, exiting"
 fi
