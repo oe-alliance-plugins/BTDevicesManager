@@ -170,9 +170,14 @@ rm -f "$STREAM_TOKENFILE"
 stop_pcm "$PLAYBACK_PIDFILE"
 stop_pcm "$CAPTURE_PIDFILE"
 
+ASOUND_TARGET=/etc/alsa/conf.d/90-btdevicesmanager.conf
+rm -f "$ASOUND_TARGET"
 if [ "$SOFT_BTAUDIO" = "1" ]; then
-    ASOUND_TARGET=/etc/alsa/conf.d/90-btdevicesmanager.conf
-    rm -f "$ASOUND_TARGET"
+    :
+elif grep -q "type dmix" /etc/asound.conf 2>/dev/null; then
+    # The image has its own configuration with a mixer, which other players need.
+    log "Keeping /etc/asound.conf of the image"
+    mkdir -p "$(dirname "$ASOUND_TARGET")"
 else
     ASOUND_TARGET=/etc/asound.conf
     log "Applying default sound configuration"
